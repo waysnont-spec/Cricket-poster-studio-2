@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Poster Studio</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9eacc2;--gold:#f5c45e;--blue:#2675e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f9fc;font:15px system-ui,Arial,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0e1829}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}.logo span{color:var(--gold)}
+header small{color:var(--muted)}main{max-width:1400px;margin:auto;padding:18px;display:grid;grid-template-columns:340px minmax(300px,1fr);gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 13px}label{display:block;color:#c8d2e1;font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid #354660;background:#0c1626;color:#fff;font:inherit}
+input[type=file]{padding:8px;font-size:12px}button{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#25354e}button.gold{background:var(--gold);color:#111827}button.danger{background:#8b3540}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#1d2b42}.tabs button.active{background:var(--gold);color:#172033}
+.preview{display:flex;align-items:flex-start;justify-content:center;padding:18px;background:#080e18;border-radius:16px;min-height:500px}
+canvas{width:min(100%,560px);height:auto;max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 12px 45px #0008;background:#101827}
+.player-list{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;max-height:190px;overflow:auto}
+.player{background:#0c1626;border:1px solid #30425d;border-radius:9px;padding:6px;text-align:center;font-size:11px;cursor:pointer}
+.player img{width:100%;height:62px;object-fit:cover;border-radius:6px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#status{color:var(--gold);font-size:12px;margin-top:8px}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.preview{min-height:0;padding:8px}canvas{width:100%}header{padding:14px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">🏏 CRICKET <span>POSTER STUDIO</span></div><small>Build match graphics, comparisons and score posters</small></div><div><small>FREE MVP • Works in your browser</small></div></header>
+<main>
+<section>
+ <div class="panel">
+  <h2>1. Choose poster type</h2>
+  <div class="tabs" id="typeTabs">
+   <button class="active" data-type="comparison">Comparison</button><button data-type="score">Live Score</button><button data-type="stats">Player Stats</button><button data-type="lineup">Team Lineup</button>
+  </div>
+  <label>Poster frame</label><select id="frame"><option value="stadium">Stadium Night</option><option value="gold">Black & Gold</option><option value="clean">Clean White</option><option value="neon">Neon Sports</option></select>
+  <label>Canvas size</label><select id="size"><option value="portrait">1080 × 1350 (4:5)</option><option value="threefour">1080 × 1440 (3:4)</option><option value="square">1080 × 1080 (1:1)</option><option value="story">1080 × 1920 (Story)</option></select>
+ </div>
+ <div class="panel">
+  <h2>2. Player Photo Library</h2>
+  <label>Upload player photos (select multiple)</label><input id="uploads" type="file" accept="image/*" multiple>
+  <label>Player names (same order as selected photos; one per line)</label><textarea id="names" rows="3" placeholder="Virat Kohli&#10;Rohit Sharma&#10;Jasprit Bumrah"></textarea>
+  <div class="actions"><button id="savePlayers">Save to this browser</button><button class="secondary" id="clearPlayers">Clear library</button></div>
+  <div class="hint">Photos are stored in this browser on this device. For a permanent account-based library and cloud sync, a backend/database will be needed.</div>
+  <div class="player-list" id="players"></div>
+ </div>
+ <div class="panel" id="details">
+  <h2>3. Poster details</h2>
+  <div id="comparisonFields">
+   <label>Player 1</label><select id="p1"></select><label>Player 2</label><select id="p2"></select>
+   <div class="row"><div><label>Format 1</label><select id="format1"><option>ODI</option><option>Test</option><option>T20I</option><option>IPL</option></select></div><div><label>Format 2</label><select id="format2"><option>T20I</option><option>ODI</option><option>Test</option><option>IPL</option></select></div></div>
+   <label>Comparison headline</label><input id="headline" value="THE ULTIMATE PLAYER COMPARISON">
+   <div class="row"><div><label>Player 1 stat</label><input id="stat1" value="Runs: 14000"></div><div><label>Player 2 stat</label><input id="stat2" value="Runs: 12000"></div></div>
+   <div class="row"><div><label>Player 1 sub-stat</label><input id="sub1" value="Average: 58.2"></div><div><label>Player 2 sub-stat</label><input id="sub2" value="Average: 49.5"></div></div>
+  </div>
+  <div id="scoreFields" hidden>
+   <label>Match title</label><input id="match" value="INDIA vs AUSTRALIA">
+   <label>Innings / team</label><input id="team" value="INDIA">
+   <div class="row"><div><label>Runs</label><input id="runs" value="186"></div><div><label>Wickets</label><input id="wickets" value="4"></div><div><label>Overs</label><input id="overs" value="18.2"></div></div>
+   <label>Current batsmen</label><input id="batsmen" value="V. Kohli 72* (45)  •  S. Gill 38* (22)">
+   <label>Bowler</label><input id="bowler" value="M. Starc 2/31">
+   <label>Match update</label><input id="update" value="INDIA NEED 24 RUNS FROM 10 BALLS">
+   <div class="panel" style="padding:10px;margin-top:12px">
+    <b style="font-size:13px">Automatic score connection</b>
+    <p class="hint">This starter is ready for manual score entry. Automatic live scores need a cricket-data API account and a secure backend to keep the API key private.</p>
+    <label>API status</label><select id="apiMode"><option>Manual score entry</option><option>Connect API later</option></select>
+   </div>
+  </div>
+  <div id="statsFields" hidden>
+   <label>Player</label><select id="pStats"></select><label>Headline</label><input id="statsHead" value="PLAYER CAREER RECORDS">
+   <div class="row"><div><label>Main stat</label><input id="mainStat" value="15,000"></div><div><label>Main label</label><input id="mainLabel" value="INTERNATIONAL RUNS"></div></div>
+   <div class="row"><div><label>Stat 2</label><input id="extraStat" value="52"></div><div><label>Stat 2 label</label><input id="extraLabel" value="CENTURIES"></div></div>
+  </div>
+  <div id="lineupFields" hidden>
+   <label>Team name</label><input id="lineupTeam" value="INDIA PLAYING XI">
+   <label>Players (one per line)</label><textarea id="lineupNames" rows="6">Rohit Sharma&#10;Shubman Gill&#10;Virat Kohli&#10;Shreyas Iyer&#10;KL Rahul&#10;Hardik Pandya&#10;Ravindra Jadeja&#10;Kuldeep Yadav&#10;Jasprit Bumrah&#10;Mohammed Siraj&#10;Arshdeep Singh</textarea>
+  </div>
+  <div class="actions"><button class="gold" id="generate">Generate Poster</button><button class="secondary" id="reset">Reset preview</button></div>
+  <div id="status">Upload player photos or use the sample names to get started.</div>
+ </div>
+</section>
+<section>
+ <div class="panel"><h2>4. Poster Preview</h2><div class="preview"><canvas id="poster" width="1080" height="1350"></canvas></div>
+ <div class="actions"><button class="gold" id="download">⬇ Download PNG</button><button class="secondary" id="downloadJpg">Download JPG</button></div>
+ <p class="hint">Preview is generated from editable text and uploaded photos. Player faces are taken from your original uploaded images; the editor does not generate or retouch faces.</p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let library=[], currentType='comparison', selectedFiles=[];
+const canvas=$('poster'),ctx=canvas.getContext('2d');
+function setSize(){let s=$('size').value;canvas.width=s==='square'?1080:1080;canvas.height=s==='threefour'?1440:s==='square'?1080:s==='story'?1920:1350;draw()}
+$('size').addEventListener('change',setSize);
+$('typeTabs').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;currentType=e.target.dataset.type;document.querySelectorAll('#typeTabs button').forEach(b=>b.classList.toggle('active',b===e.target));['comparison','score','stats','lineup'].forEach(t=>$((t==='comparison'?'comparisonFields':t==='score'?'scoreFields':t==='stats'?'statsFields':'lineupFields')).hidden=t!==currentType);draw()});
+$('uploads').addEventListener('change',e=>{selectedFiles=[...e.target.files];$('status').textContent=selectedFiles.length+' photo(s) selected. Add matching names and save.'});
+$('savePlayers').onclick=async()=>{let names=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!selectedFiles.length){alert('Select player photos first.');return}if(names.length&&names.length!==selectedFiles.length){alert('Enter one name per photo, or leave names blank.');return}for(let i=0;i<selectedFiles.length;i++){let url=await readFile(selectedFiles[i]);library.push({name:names[i]||selectedFiles[i].name.replace(/\.[^.]+$/,''),url})}saveLibrary();renderPlayers();populate();$('status').textContent='Saved '+selectedFiles.length+' player photo(s) in this browser.';selectedFiles=[];$('uploads').value=''};
+function readFile(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function saveLibrary(){try{localStorage.setItem('cricketPosterPlayers',JSON.stringify(library))}catch(e){$('status').textContent='Browser storage is full. Use fewer/smaller images.'}}
+function loadLibrary(){try{library=JSON.parse(localStorage.getItem('cricketPosterPlayers')||'[]')}catch(e){library=[]}renderPlayers();populate()}
+$('clearPlayers').onclick=()=>{if(confirm('Remove all saved player photos from this browser?')){library=[];saveLibrary();renderPlayers();populate();draw()}};
+function renderPlayers(){$('players').innerHTML='';library.forEach((p,i)=>{let d=document.createElement('div');d.className='player';d.innerHTML='<img><div></div>';d.querySelector('img').src=p.url;d.querySelector('div').textContent=p.name;d.title='Click to use as Player 1';d.onclick=()=>{$('p1').value=String(i);draw()};$('players').appendChild(d)})}
+function populate(){['p1','p2','pStats'].forEach(id=>{let el=$(id),old=el.value;el.innerHTML='';library.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=p.name;el.appendChild(o)});if(old)el.value=old})}
+function imageAt(index){return library[Number(index)]?.url||null}
+function loadImg(src){return new Promise(resolve=>{if(!src)return resolve(null);let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
+function roundedRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function text(str,x,y,size,color='#fff',weight='800',align='left'){ctx.font=`${weight} ${size}px Arial`;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(String(str||''),x,y)}
+function wrap(str,x,y,maxW,lineH,size,color='#fff'){ctx.font=`700 ${size}px Arial`;let words=String(str).split(' '),line='';for(let w of words){let test=line+w+' ';if(ctx.measureText(test).width>maxW&&line){text(line.trim(),x,y,size,color);line=w+' ';y+=lineH}else line=test}if(line)text(line.trim(),x,y,size,color)}
+async function draw(){
+ const W=canvas.width,H=canvas.height,frame=$('frame').value;
+ let bg=ctx.createLinearGradient(0,0,W,H);if(frame==='clean'){bg.addColorStop(0,'#f4f5f7');bg.addColorStop(1,'#d9e0e9')}else if(frame==='gold'){bg.addColorStop(0,'#080b12');bg.addColorStop(1,'#3a2a13')}else if(frame==='neon'){bg.addColorStop(0,'#090b25');bg.addColorStop(1,'#182d54')}else{bg.addColorStop(0,'#071326');bg.addColorStop(1,'#163a61')}
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);let light=frame==='clean'?'#111827':'#fff',accent=frame==='neon'?'#5ce1e6':'#f5c45e';
+ ctx.fillStyle=accent;ctx.fillRect(0,0,W,16);ctx.fillRect(0,H-16,W,16);
+ text('CRICKET POSTER STUDIO',60,82,28,frame==='clean'?'#475569':'#b8c5d8','700');
+ if(currentType==='comparison'){
+  wrap($('headline').value.toUpperCase(),W/2,175,W-120,65,48,light);text('CAREER COMPARISON',W/2,230,22,accent,'700','center');
+  let a=await loadImg(imageAt($('p1').value)),b=await loadImg(imageAt($('p2').value)),mid=W/2,top=300,ph=H*.39;
+  if(a)ctx.drawImage(a,45,top,470,ph);else roundedRect(45,top,470,ph,20,'#29384e');
+  if(b)ctx.drawImage(b,565,top,470,ph);else roundedRect(565,top,470,ph,20,'#29384e');
+  ctx.fillStyle='#0008';ctx.fillRect(45,top+ph-100,470,100);ctx.fillRect(565,top+ph-100,470,100);
+  text(library[+$('p1').value]?.name||'PLAYER 1',70,top+ph-38,30,'#fff');
+  text(library[+$('p2').value]?.name||'PLAYER 2',590,top+ph-38,30,'#fff');
+  roundedRect(70,H*.68,430,210,20,'#111d30');roundedRect(580,H*.68,430,210,20,'#111d30');
+  text($('format1').value,100,H*.68+55,27,accent);text($('format2').value,610,H*.68+55,27,accent);
+  text($('stat1').value,100,H*.68+115,34,light);text($('stat2').value,610,H*.68+115,34,light);
+  text($('sub1').value,100,H*.68+165,25,'#cbd5e1','600');text($('sub2').value,610,H*.68+165,25,'#cbd5e1','600');
+  text('VS',mid,H*.68+120,38,accent,'900','center');
+ }else if(currentType==='score'){
+  text('LIVE MATCH CENTRE',W/2,170,32,accent,'800','center');wrap($('match').value.toUpperCase(),W/2,260,W-100,70,58,light);
+  roundedRect(70,340,W-140,420,28,'#0a1425');text($('team').value.toUpperCase(),W/2,420,34,accent,'800','center');
+  text($('runs').value+'/'+$('wickets').value,W/2,585,130,light,'900','center');text('OVERS  '+$('overs').value,W/2,660,35,'#d8e2f0','700','center');
+  roundedRect(70,820,W-140,145,18,'#1b2c45');text('BATSMEN',105,870,24,accent);wrap($('batsmen').value,105,920,W-220,36,28,light);
+  roundedRect(70,1000,W-140,115,18,'#1b2c45');text('BOWLER  '+$('bowler').value,105,1070,28,light);
+  wrap($('update').value.toUpperCase(),W/2,H-140,W-120,42,30,accent);
+ }else if(currentType==='stats'){
+  let im=await loadImg(imageAt($('pStats').value));if(im)ctx.drawImage(im,80,230,W-160,H*.45);else roundedRect(80,230,W-160,H*.45,22,'#263850');
+  text(library[+$('pStats').value]?.name||'PLAYER NAME',W/2,H*.69,46,light,'900','center');wrap($('statsHead').value.toUpperCase(),W/2,175,W-100,50,38,accent);
+  roundedRect(90,H*.75,420,190,20,'#102039');roundedRect(570,H*.75,420,190,20,'#102039');
+  text($('mainStat').value,300,H*.75+90,62,accent,'900','center');text($('mainLabel').value.toUpperCase(),300,H*.75+145,22,light,'700','center');
+  text($('extraStat').value,780,H*.75+90,62,accent,'900','center');text($('extraLabel').value.toUpperCase(),780,H*.75+145,22,light,'700','center');
+ }else{
+  wrap($('lineupTeam').value.toUpperCase(),W/2,170,W-100,60,52,light);let names=$('lineupNames').value.split('\n').filter(Boolean);let y=270;
+  for(let i=0;i<names.length;i++){roundedRect(100,y,W-200,72,12,i%2?'#172a43':'#223852');text(String(i+1).padStart(2,'0'),135,y+47,25,accent);text(names[i],195,y+47,30,light);y+=86}
+ }
+ text('EDIT • CREATE • SHARE',W/2,H-48,20,frame==='clean'?'#475569':'#aab8ca','700','center');
+}
+$('generate').onclick=()=>draw();$('reset').onclick=()=>draw();
+$('download').onclick=()=>{let a=document.createElement('a');a.download='cricket-poster.png';a.href=canvas.toDataURL('image/png');a.click()};
+$('downloadJpg').onclick=()=>{let a=document.createElement('a');a.download='cricket-poster.jpg';a.href=canvas.toDataURL('image/jpeg',.94);a.click()};
+document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',()=>{if(el.id!=='names'&&el.id!=='lineupNames')draw()}));
+loadLibrary();setSize();draw();
+</script>
+</body></html>
